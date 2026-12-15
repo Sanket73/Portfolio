@@ -20,6 +20,13 @@ from email.message import EmailMessage
 
 import streamlit as st
 
+import base64
+
+@st.cache_data
+def to_data_uri(path, mime):
+    data = pathlib.Path(path).read_bytes()
+    return f"data:{mime};base64," + base64.b64encode(data).decode()
+
 
 # --------------------------------------------------
 # PAGE CONFIGURATION
@@ -98,7 +105,7 @@ PROJECTS = [
                   stroke="#DCC8AE"/>
         </g>
         """,
-        "img": "/app/static/project_face.png", 
+        "img": "https://raw.githubusercontent.com/Sanket73/Portfolio/main/static/project_face.png", 
         "repo": "https://ai-face-attendance-main.streamlit.app/",
         "btn_text": "Live Demo",
     },
@@ -131,7 +138,7 @@ PROJECTS = [
         <path d="M75 110l45-30 40 15 65-55"
               fill="none" stroke="#fff" stroke-width="3"/>
         """,
-        "img": "/app/static/project_credit.png",
+        "img": "https://raw.githubusercontent.com/Sanket73/Portfolio/main/static/project_credit.png",
         "repo": "https://github.com/Sanket73/CreditWise-Loan-Approval-System",
         # "repo": GITHUB,
     },
@@ -170,7 +177,7 @@ PROJECTS = [
             <circle cx="220" cy="140" r="9"/>
         </g>
         """,
-        "img": "/app/static/project_nova.png",
+        "img": "https://raw.githubusercontent.com/Sanket73/Portfolio/main/static/project_nova.png",
         "repo": "https://github.com/Sanket73/NovaGen-Research-Lab-Data",
         # "repo": GITHUB,
     },
@@ -263,19 +270,19 @@ CERTIFICATES = [
         "title": "Prime (AI/ML)",
         "issuer": "Apna College",
         "date": "2025",
-        "file": "/app/static/cert_apna_prime.png",
+        "file": "https://raw.githubusercontent.com/Sanket73/Portfolio/main/static/cert_apna_prime.png",
     },
     {
         "title": "Data Science & Analytics",
         "issuer": "HP LIFE",
         "date": "2026",
-        "file": "/app/static/cert_hp_life.png",
+        "file": "https://raw.githubusercontent.com/Sanket73/Portfolio/main/static/cert_hp_life.png",
     },
     {
         "title": "Building Agent using AutoGen",
         "issuer": "Analytics Vidhya",
         "date": "2026",
-        "file": "/app/static/cert_autogen.png",
+        "file": "https://raw.githubusercontent.com/Sanket73/Portfolio/main/static/cert_autogen.png",
     },
 ]
 
@@ -432,68 +439,70 @@ def cert_card(c):
 # HERO ASSETS
 # --------------------------------------------------
 
-video = (
-    '''
-    <div class="hero-video-wrap">
-        <video id="heroVideo" autoplay muted loop playsinline>
-            <source src="/app/static/hero.mp4" type="video/mp4">
-        </video>
-    </div>
+VIDEO_HTML = '''
+<div class="hero-video-wrap">
+    <video id="heroVideo" autoplay muted loop playsinline>
+        <source src="__VIDEO_SRC__" type="video/mp4">
+    </video>
+</div>
 
-    <script>
-    (function () {
-        const v = document.getElementById("heroVideo");
-        const hero = v.closest(".hero") || v.parentElement;
+<script>
+(function () {
+    const v = document.getElementById("heroVideo");
+    const hero = v.closest(".hero") || v.parentElement;
 
-        let unlocked = false;   // true after first click, tap or key press
-        let inHero = true;      // true while the hero section is on screen
+    let unlocked = false;
+    let inHero = true;
 
-        function applySound() {
-            if (unlocked && inHero) {
-                v.muted = false;
-                v.volume = 1;
-                v.play().catch(function () {});
-            } else {
-                v.muted = true;
-            }
-        }
-
-        // 1. Try to play with sound straight away (works only if the browser allows it)
-        v.muted = false;
-        v.volume = 1;
-        v.play().then(function () {
-            unlocked = true;
-        }).catch(function () {
-            v.muted = true;
+    function applySound() {
+        if (unlocked && inHero) {
+            v.muted = false;
+            v.volume = 1;
             v.play().catch(function () {});
-        });
-
-        // 2. Turn the sound on at the visitor's first interaction
-        const events = ["pointerup", "click", "touchend", "keydown"];
-        function unlock() {
-            unlocked = true;
-            applySound();
-            events.forEach(function (e) {
-                window.removeEventListener(e, unlock);
-            });
+        } else {
+            v.muted = true;
         }
-        events.forEach(function (e) {
-            window.addEventListener(e, unlock, { passive: true });
-        });
+    }
 
-        // 3. Mute when the visitor scrolls away, sound again when back at the top
-        new IntersectionObserver(function (entries) {
-            inHero = entries[0].isIntersecting;
-            applySound();
-        }, { threshold: 0.35 }).observe(hero);
-    })();
-    </script>
-    '''
+    v.muted = false;
+    v.volume = 1;
+    v.play().then(function () {
+        unlocked = true;
+    }).catch(function () {
+        v.muted = true;
+        v.play().catch(function () {});
+    });
+
+    const events = ["pointerup", "click", "touchend", "keydown"];
+    function unlock() {
+        unlocked = true;
+        applySound();
+        events.forEach(function (e) {
+            window.removeEventListener(e, unlock);
+        });
+    }
+    events.forEach(function (e) {
+        window.addEventListener(e, unlock, { passive: true });
+    });
+
+    new IntersectionObserver(function (entries) {
+        inHero = entries[0].isIntersecting;
+        applySound();
+    }, { threshold: 0.35 }).observe(hero);
+})();
+</script>
+'''
+
+video = (
+    VIDEO_HTML.replace(
+        "__VIDEO_SRC__",
+        to_data_uri(STATIC / "hero.mp4", "video/mp4"),
+    )
     if HAS_VIDEO else ""
 )
 
 portrait = (
-    '<img src="/app/static/portrait.jpg" alt="Sanket Dongardive">'
+    '<img src="https://raw.githubusercontent.com/Sanket73/Portfolio/main/static/portrait.jpg" alt="Sanket Dongardive">'
     if HAS_PORTRAIT else "<span>SD</span>"
 )
 
@@ -553,7 +562,7 @@ html = [
                 Contact Me
             </a>
             
-            <a class="btn r" href="/app/static/Sanket_Resume.pdf"
+            <a class="btn r" href="https://raw.githubusercontent.com/Sanket73/Portfolio/main/static/Sanket_Resume.pdf"
                 download="Sanket_Dongardive_Resume.pdf">
                 ⬇ Download Resume
             </a>
