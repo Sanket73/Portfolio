@@ -546,7 +546,7 @@ html = [
             <h1>{NAME}</h1>
 
             <div class="t">
-                Aspiring AI/ML Engineer | Computer Engineering Student
+                Aspiring AI/ML & Data Scientist | Computer Engineering Student
             </div>
 
             <p class="tag">
