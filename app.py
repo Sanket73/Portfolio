@@ -933,9 +933,9 @@ with st.container(key="contact_form"):
 
                 st.success("Thank you! Your message has been sent.")
 
-            except Exception:
+            except Exception as e:
                 st.error(
-                    "Sorry, the message could not be sent. "
+                    f"Sorry, the message could not be sent ({type(e).__name__}). "
                     f"Please email me directly at {EMAIL}."
                 )
 

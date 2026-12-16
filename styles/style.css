@@ -954,9 +954,24 @@ html {
 }
 
 /* SUCCESS / WARNING / ERROR MESSAGES IN CONTACT FORM */
-.st-key-contact_form [data-testid="stAlert"],
-.st-key-contact_form [data-testid="stAlert"] * {
+[data-testid="stAlert"],
+[data-testid="stAlert"] > div,
+[data-testid="stAlertContainer"],
+[data-baseweb="notification"] {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+[data-testid="stAlert"] *,
+[data-testid="stAlertContainer"] * {
     color: #ffffff !important;
+}
+
+[data-testid="stAlert"] a {
+    color: #ffffff !important;
+    text-decoration: underline;
 }
 
 .st-key-contact_form [data-testid="stAlert"] {
