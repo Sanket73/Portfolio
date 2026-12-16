@@ -1056,7 +1056,7 @@ html {
         padding: 80px 5vw 40px;
     }
     .hero-video-wrap video {
-        object-position: 75% 0%;   /* avatar is on the right of the video */
+        object-position: 75% 0%;  
     }
     .hero::before {
         background: linear-gradient(
@@ -1079,20 +1079,17 @@ html {
         margin: 0 6px 8px 0;
     }
 
-    /* stat boxes: hide on phone so the avatar has room */
     .stats { display: none; }
 
-    /* sections */
     .sec { padding: 56px 5vw; }
     .sec h2 { font-size: 1.7rem; margin-bottom: 24px; }
-
-    /* cards: one per row */
     .grid { grid-template-columns: 1fr; }
-
-    /* about photo centered */
     .about .ph { margin: 0 auto; }
-
-    /* contact */
     .contact { padding: 60px 5vw !important; min-height: auto; }
     .st-key-contact_form { padding: 0 5vw 50px !important; }
+}
+
+.sec,
+.hero {
+    scroll-margin-top: 60px;
 }

@@ -756,7 +756,7 @@ html = [
     # PROJECTS SECTION
 
     """
-    <section class="sec contact" id="contact" style="background:#202020;padding-bottom:30px">
+    <section class="sec" id="projects" style="background:#202020;padding-bottom:60px">
 
         <div class="in">
 
