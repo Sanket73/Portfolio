@@ -1,14 +1,3 @@
-css
-/* ==================================================
-   SANKET DONGARDIVE - PORTFOLIO STYLES
-   Built for Streamlit
-   Color Palette:
-   Burnt Orange: #C96B3B
-   Charcoal:     #202020
-   Cream:        #F5F0E8
-   Sand:         #DCC8AE
-================================================== */
-
 /* ROOT VARIABLES */
 
 :root {
@@ -1092,4 +1081,33 @@ html {
 .sec,
 .hero {
     scroll-margin-top: 60px;
+}
+
+/* PROJECTS SECTION: readable colours on dark background */
+#projects .eyebrow {
+    color: #C96B3B;
+}
+
+#projects .card {
+    color: #F5F0E8;
+}
+
+#projects .cb p {
+    color: #F5F0E8;
+}
+
+#projects .cb .chip {
+    background: rgba(201, 107, 59, 0.25);
+    color: #DCC8AE;
+}
+
+#projects .cb .btn {
+    border-color: #C96B3B;
+    color: #C96B3B !important;
+}
+
+#projects .cb .btn:hover {
+    background: #C96B3B;
+    border-color: #C96B3B;
+    color: #ffffff !important;
 }
