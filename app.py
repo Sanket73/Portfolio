@@ -876,7 +876,7 @@ st.html(
 
 # with open(STATIC / "Sanket_Resume.pdf", "rb") as f:
 #     st.download_button(
-#         label="⬇ Download Resume",
+#         label="⬇ Download CV",
 #         data=f,
 #         file_name="Sanket_Dongardive_Resume.pdf",
 #         mime="application/pdf",
