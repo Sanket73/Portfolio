@@ -564,7 +564,7 @@ html = [
             
             <a class="btn r" href="https://raw.githubusercontent.com/Sanket73/Portfolio/main/static/Sanket_Resume.pdf"
                 download="Sanket_Dongardive_Resume.pdf">
-                ⬇ Download Resume
+                ⬇ Download CV
             </a>
 
             <div class="soc">
