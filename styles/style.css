@@ -569,6 +569,11 @@ html {
     opacity: 0.85;
 }
 
+.contact {
+    width: 100%;
+    padding: 100px 6vw !important;
+}
+
 .ci a {
     display: block;
 
@@ -1272,4 +1277,14 @@ html {
         padding: 0 16px;
         cursor: pointer;
         font-weight: 600;
+    }
+
+    /* STOP SIDEWAYS SCROLL */
+    *, *::before, *::after {
+        box-sizing: border-box;
+    }
+
+    html, body {
+        max-width: 100%;
+        overflow-x: hidden;
     }
