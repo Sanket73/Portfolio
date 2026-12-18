@@ -115,6 +115,10 @@
                 ⬇ Download CV
             </a>
 
+            <a class="btn" href="#" id="askBtn">
+                💬 Ask Me
+            </a>
+
             <div class="soc">
                 <a href="https://github.com/Sanket73" target="_blank">
                     GitHub
@@ -893,6 +897,366 @@
 
         });
 
+    </script>
+
+
+    <!-- ==========================================
+        CHATBOT HTML
+    ========================================== -->
+
+    <button id="botBtn" aria-label="Chat with me">
+        💬
+    </button>
+
+    <div id="botBox">
+
+        <!-- Header -->
+        <div class="bot-head">
+            <div>
+                Ask about Sanket
+                <small>Quick answers about my work</small>
+            </div>
+
+            <button id="botX" aria-label="Close">
+                ✕
+            </button>
+        </div>
+
+        <!-- Messages -->
+        <div id="botMsgs"></div>
+
+        <!-- Quick Questions -->
+        <div id="botChips"></div>
+
+        <!-- Input Form -->
+        <form id="botForm">
+            <input
+                id="botIn"
+                placeholder="Type your question..."
+                autocomplete="off"
+            >
+
+            <button type="submit">
+                Send
+            </button>
+        </form>
+
+    </div>
+
+
+    <!-- ==========================================
+        CHATBOT JAVASCRIPT
+    ========================================== -->
+
+    <script>
+    (function () {
+
+        // Email Address
+        var MAIL = "Sanketdongardive12@gmail.com";
+
+
+        // ==========================================
+        // KNOWLEDGE BASE
+        // ==========================================
+
+        var KB = [
+
+            {
+                k: ["hi", "hello", "hey", "namaste"],
+                a: "Hi! 👋 I’m Sanket’s portfolio assistant. Ask me about his projects, skills, education, certificates or how to contact him."
+            },
+
+            {
+                k: ["who", "about", "introduce", "yourself", "sanket"],
+                a: "Sanket Subhash Dongardive is a Computer Engineering student (Class of 2028) from Pune, focused on Machine Learning, Deep Learning and Computer Vision. He builds end-to-end AI/ML projects and is looking for AI/ML or data science internships and entry-level roles."
+            },
+
+            {
+                k: ["education", "college", "study", "degree", "university", "hsc", "12th", "school", "class of", "qualification"],
+                a: "B.E. Computer Engineering at TSSM’s Bhivarabai Sawant College of Engineering &amp; Research (SPPU), expected 2028. XII (HSC) from Sir Parashurambhau College in 2024, 70.64%."
+            },
+
+            {
+                k: ["skill", "tech", "stack", "language", "tools", "technology", "know", "python", "framework"],
+                a: "<b>Languages:</b> Python, Java, SQL, HTML, CSS<br><b>ML/DL:</b> TensorFlow, PyTorch, Scikit-learn<br><b>Data:</b> NumPy, Pandas, Matplotlib, Seaborn, EDA<br><b>Vision &amp; audio:</b> OpenCV, Dlib (SFace), Librosa, Resemblyzer<br><b>Tools:</b> Flask, Streamlit, Git, GitHub, Supabase (PostgreSQL), REST APIs"
+            },
+
+            {
+                k: ["project", "projects", "built", "made", "portfolio", "work done"],
+                a: "Sanket has 3 end-to-end projects:<br>• AI Face Attendance System (face + voice recognition)<br>• CreditWise: Loan Approval Prediction<br>• NovaGen Research Lab (classification, 93.7% accuracy)<br>See them in the <a href='#projects'>Projects section</a>, or ask me about one."
+            },
+
+            {
+                k: ["face", "attendance", "voice", "biometric", "recognition", "dual"],
+                a: "The AI Face Attendance System automates attendance using real-time multi-student face recognition plus voice biometric verification (dual-factor). It uses OpenCV, Dlib (SFace), Resemblyzer, Librosa and an SVC classifier, with Supabase (PostgreSQL) for cloud storage and role-based login. <a href='https://ai-face-attendance-main.streamlit.app/' target='_blank'>Live demo</a>"
+            },
+
+            {
+                k: ["credit", "creditwise", "loan", "approval"],
+                a: "CreditWise predicts loan approval from applicant financial and demographic data. It compares Logistic Regression, KNN and Naive Bayes using Precision, Recall, F1-score and Confusion Matrix. <a href='https://github.com/Sanket73/CreditWise-Loan-Approval-System' target='_blank'>View on GitHub</a>"
+            },
+
+            {
+                k: ["nova", "novagen", "lab", "research", "accuracy", "93.7", "random forest"],
+                a: "NovaGen Research Lab is a full classification pipeline. Sanket benchmarked Logistic Regression, KNN, Random Forest, Gradient Boosting and a Voting Classifier, prioritizing Recall to reduce false negatives. Random Forest reached 93.7% accuracy. <a href='https://github.com/Sanket73/NovaGen-Research-Lab-Data' target='_blank'>View on GitHub</a>"
+            },
+
+            {
+                k: ["certificate", "certificates", "certification", "course", "courses", "certified"],
+                a: "Certificates:<br>• Prime (AI/ML), Apna College (2025)<br>• Data Science &amp; Analytics, HP LIFE (2026)<br>• Building Agent using AutoGen, Analytics Vidhya (2026)<br>You can view and download them in the <a href='#certificates'>Certificates section</a>."
+            },
+
+            {
+                k: ["experience", "job", "internship", "fresher", "hire", "hiring", "available", "opportunity", "open to", "role"],
+                a: "Sanket is a fresher with no professional work experience yet. His experience comes from 3 end-to-end ML/AI projects. He is open to AI/ML and data science internships and entry-level roles."
+            },
+
+            {
+                k: ["contact", "email", "mail", "reach", "message", "phone", "call", "connect"],
+                a: "You can email <a href='mailto:" + MAIL + "'>" + MAIL + "</a>, connect on <a href='https://www.linkedin.com/in/sanket-dongardive-515793315/' target='_blank'>LinkedIn</a>, or use the <a href='#contact'>contact form</a> below."
+            },
+
+            {
+                k: ["resume", "cv", "download"],
+                a: "You can download Sanket’s CV here: <a href='static/Sanket_Resume.pdf' download>⬇ Download CV</a>"
+            },
+
+            {
+                k: ["github", "code", "repository", "repo"],
+                a: "Sanket’s code is on GitHub: <a href='https://github.com/Sanket73' target='_blank'>github.com/Sanket73</a>"
+            },
+
+            {
+                k: ["linkedin"],
+                a: "Connect with Sanket on <a href='https://www.linkedin.com/in/sanket-dongardive-515793315/' target='_blank'>LinkedIn</a>."
+            },
+
+            {
+                k: ["where", "location", "live", "city", "pune", "from"],
+                a: "Sanket is based in Pune, Maharashtra, India."
+            },
+
+            {
+                k: ["thanks", "thank", "bye", "ok"],
+                a: "You’re welcome! 😊 Feel free to ask anything else."
+            }
+
+        ];
+
+
+        // ==========================================
+        // DOM ELEMENTS
+        // ==========================================
+
+        var box = document.getElementById("botBox");
+        var msgs = document.getElementById("botMsgs");
+        var inp = document.getElementById("botIn");
+        var chips = document.getElementById("botChips");
+
+        var started = false;
+
+
+        // ==========================================
+        // ADD CHAT MESSAGE
+        // ==========================================
+
+        function add(text, className, isHTML) {
+
+            var div = document.createElement("div");
+
+            div.className = "bot-m " + className;
+
+            if (isHTML) {
+                div.innerHTML = text;
+            } else {
+                div.textContent = text;
+            }
+
+            msgs.appendChild(div);
+
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+
+        // ==========================================
+        // FIND MATCHING QUESTION
+        // ==========================================
+
+        function find(text) {
+
+            var search = text
+                .toLowerCase()
+                .replace(/[^a-z0-9 .]/g, " ");
+
+            var words = search.split(/\s+/);
+
+            var best = null;
+            var bestScore = 0;
+
+            KB.forEach(function (entry) {
+
+                var score = 0;
+
+                entry.k.forEach(function (keyword) {
+
+                    var hit = keyword.indexOf(" ") > -1
+                        ? search.indexOf(keyword) > -1
+                        : words.some(function (word) {
+                            return word === keyword ||
+                                (keyword.length > 3 && word.indexOf(keyword) === 0);
+                        });
+
+                    if (hit) {
+                        score++;
+                    }
+
+                });
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = entry;
+                }
+
+            });
+
+            return best;
+        }
+
+
+        // ==========================================
+        // HANDLE USER QUESTION
+        // ==========================================
+
+        function ask(question) {
+
+            question = question.trim();
+
+            if (!question) return;
+
+            add(question, "u");
+
+            var entry = find(question);
+
+            setTimeout(function () {
+
+                var answer = entry
+                    ? entry.a
+                    : "I’m not sure about that one 🤔. Try asking about projects, skills, education, certificates, experience or contact, or email <a href='mailto:" + MAIL + "'>" + MAIL + "</a>.";
+
+                add(answer, "b", true);
+
+            }, 350);
+
+        }
+
+
+        // ==========================================
+        // QUICK QUESTION BUTTONS
+        // ==========================================
+
+        [
+            "Projects",
+            "Skills",
+            "Education",
+            "Certificates",
+            "Contact",
+            "Resume"
+        ].forEach(function (name) {
+
+            var button = document.createElement("button");
+
+            button.type = "button";
+            button.textContent = name;
+
+            button.onclick = function () {
+                ask(name);
+            };
+
+            chips.appendChild(button);
+
+        });
+
+
+        // ==========================================
+        // OPEN / CLOSE CHATBOT
+        // ==========================================
+
+        function toggle(open) {
+
+            var isOpen = open === undefined
+                ? !box.classList.contains("open")
+                : open;
+
+            box.classList.toggle("open", isOpen);
+
+            if (isOpen) {
+
+                if (!started) {
+
+                    started = true;
+
+                    add(
+                        "Hi! 👋 I’m Sanket’s portfolio assistant. What would you like to know?",
+                        "b"
+                    );
+
+                }
+
+                inp.focus();
+
+            }
+
+        }
+
+
+        // ==========================================
+        // BUTTON EVENT LISTENERS
+        // ==========================================
+
+        // Open chatbot
+        document.getElementById("botBtn").onclick = function () {
+            toggle();
+        };
+
+
+        // Close chatbot
+        document.getElementById("botX").onclick = function () {
+            toggle(false);
+        };
+
+
+        // Optional Ask Me button
+        var askButton = document.getElementById("askBtn");
+
+        if (askButton) {
+
+            askButton.onclick = function (event) {
+
+                event.preventDefault();
+
+                toggle(true);
+
+            };
+
+        }
+
+
+        // ==========================================
+        // MESSAGE SUBMISSION
+        // ==========================================
+
+        document.getElementById("botForm").onsubmit = function (event) {
+
+            event.preventDefault();
+
+            ask(inp.value);
+
+            inp.value = "";
+
+        };
+
+
+    })();
     </script>
 
 </body>
