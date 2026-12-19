@@ -1,29 +1,37 @@
-// javascript
 (function () {
 
-    // ==========================================
-    // 1. CONFIGURATION
-    // ==========================================
+    // ============================================================
+    // 1. BASIC INFORMATION
+    // ============================================================
 
     var MAIL = "Sanketdongardive12@gmail.com";
 
     var LI = "https://www.linkedin.com/in/sanket-dongardive-515793315/";
 
+
+    // ============================================================
+    // 2. STOP WORDS
+    // Words that are not important for understanding questions
+    // ============================================================
+
     var STOP = (
-        "a an the is are am was were be do does did you your yours u ur " +
-        "i me my we our of to in on at for with and or but about can " +
-        "could would should will please tell what whats who how which " +
-        "any some there this that it its so just really also have has " +
-        "had let us there here"
+        "a an the is are am was were be do does did " +
+        "you your yours u ur i me my we our of to in on at " +
+        "for with and or but about can could would should will " +
+        "please tell what whats who how which any some there " +
+        "this that it its so just really also have has had " +
+        "let us here"
     ).split(" ");
 
 
-    // ==========================================
-    // 2. SYNONYMS
-    // ==========================================
+    // ============================================================
+    // 3. SYNONYMS
+    // Converts different words into common categories
+    // ============================================================
 
     var SYN = {
 
+        // Education-related words
         college: "education",
         university: "education",
         degree: "education",
@@ -39,6 +47,7 @@
         graduate: "education",
         graduation: "education",
 
+        // Skills and technologies
         skilz: "skill",
         skills: "skill",
         expertise: "skill",
@@ -46,7 +55,6 @@
         strength: "skill",
         good: "skill",
         proficient: "skill",
-
         technologies: "tech",
         technology: "tech",
         stack: "tech",
@@ -55,6 +63,7 @@
         libraries: "tech",
         languages: "language",
 
+        // Project-related words
         built: "project",
         build: "project",
         made: "project",
@@ -64,6 +73,7 @@
         apps: "project",
         app: "project",
 
+        // Contact-related words
         reach: "contact",
         email: "contact",
         mail: "contact",
@@ -71,6 +81,7 @@
         phone: "contact",
         call: "contact",
 
+        // Job-related words
         hire: "hire",
         hiring: "hire",
         recruit: "hire",
@@ -79,38 +90,40 @@
         intern: "hire",
         vacancy: "hire",
 
+        // Resume-related words
         cv: "resume",
         download: "resume",
 
+        // Certificate-related words
         certifications: "certificate",
         certification: "certificate",
         certified: "certificate",
         courses: "certificate",
         course: "certificate",
 
+        // Location-related words
         live: "location",
         city: "location",
         based: "location",
         located: "location",
         pune: "location",
 
+        // Greetings and common words
         hi: "hello",
         hey: "hello",
         namaste: "hello",
         hii: "hello",
-
         thanks: "thank",
         thx: "thank",
         bye: "thank"
-
     };
 
 
-    // ==========================================
-    // 3. TEXT PROCESSING FUNCTIONS
-    // ==========================================
+    // ============================================================
+    // 4. TEXT PROCESSING FUNCTIONS
+    // ============================================================
 
-    // Remove common word endings
+    // Removes common word endings
     function stem(word) {
 
         if (word.length > 5) {
@@ -129,15 +142,14 @@
     }
 
 
-    // Normalize words using synonyms
+    // Converts synonyms into common words
     function norm(word) {
 
         return stem(SYN[word] || word);
-
     }
 
 
-    // Convert a sentence into searchable words
+    // Cleans the user's question and extracts important words
     function toks(text) {
 
         return text
@@ -145,16 +157,18 @@
             .replace(/[^a-z0-9. ]/g, " ")
             .split(/\s+/)
             .filter(function (word) {
+
                 return word && STOP.indexOf(word) < 0;
+
             })
             .map(norm);
-
     }
 
 
-    // ==========================================
-    // 4. FUZZY MATCHING (LEVENSHTEIN DISTANCE)
-    // ==========================================
+    // ============================================================
+    // 5. LEVENSHTEIN DISTANCE
+    // Measures the difference between two words
+    // ============================================================
 
     function lev(a, b) {
 
@@ -185,32 +199,34 @@
                 );
 
             }
-
         }
 
         return d[a.length][b.length];
-
     }
 
 
-    // Compare two words
+    // ============================================================
+    // 6. WORD SIMILARITY
+    // Checks whether two words are similar
+    // ============================================================
+
     function eq(a, b) {
 
         if (a === b) {
             return 2;
         }
 
-        var m = Math.min(a.length, b.length);
+        var minLength = Math.min(a.length, b.length);
 
-        if (m < 4) {
+        if (minLength < 4) {
             return 0;
         }
 
-        if (m >= 5 && lev(a, b) <= 1) {
+        if (minLength >= 5 && lev(a, b) <= 1) {
             return 1.5;
         }
 
-        if (m >= 8 && lev(a, b) <= 2) {
+        if (minLength >= 8 && lev(a, b) <= 2) {
             return 1.5;
         }
 
@@ -222,17 +238,20 @@
         }
 
         return 0;
-
     }
 
 
-    // ==========================================
-    // 5. CHATBOT KNOWLEDGE BASE
-    // ==========================================
+    // ============================================================
+    // 7. CHATBOT KNOWLEDGE BASE
+    // Stores questions, keywords and answers
+    // ============================================================
 
     var I = [
 
+        // --------------------------------------------------------
         // Greeting
+        // --------------------------------------------------------
+
         {
             id: "hello",
 
@@ -247,18 +266,14 @@
         },
 
 
+        // --------------------------------------------------------
         // Help
+        // --------------------------------------------------------
+
         {
             id: "help",
 
-            k: [
-                "help",
-                "bot",
-                "robot",
-                "assistant",
-                "ai",
-                "chatgpt"
-            ],
+            k: ["help", "bot", "robot", "assistant", "ai", "chatgpt"],
 
             ex: [
                 "what can you do",
@@ -270,16 +285,14 @@
         },
 
 
+        // --------------------------------------------------------
         // About Sanket
+        // --------------------------------------------------------
+
         {
             id: "who",
 
-            k: [
-                "introduce",
-                "yourself",
-                "sanket",
-                "background"
-            ],
+            k: ["introduce", "yourself", "sanket", "background"],
 
             ex: [
                 "tell me about sanket",
@@ -292,18 +305,14 @@
         },
 
 
+        // --------------------------------------------------------
         // Education
+        // --------------------------------------------------------
+
         {
             id: "edu",
 
-            k: [
-                "education",
-                "class",
-                "2028",
-                "sppu",
-                "percentage",
-                "marks"
-            ],
+            k: ["education", "class", "2028", "sppu", "percentage", "marks"],
 
             ex: [
                 "where did you study",
@@ -316,7 +325,10 @@
         },
 
 
+        // --------------------------------------------------------
         // Skills
+        // --------------------------------------------------------
+
         {
             id: "skill",
 
@@ -340,20 +352,23 @@
                 "what are your strengths"
             ],
 
-            a: "<b>Languages:</b> Python, Java, SQL, HTML, CSS<br><b>ML/DL:</b> TensorFlow, PyTorch, Scikit-learn<br><b>Data:</b> NumPy, Pandas, Matplotlib, Seaborn, EDA<br><b>Vision &amp; audio:</b> OpenCV, Dlib (SFace), Librosa, Resemblyzer<br><b>Tools:</b> Flask, Streamlit, Git, GitHub, Supabase (PostgreSQL), REST APIs"
+            a:
+                "<b>Languages:</b> Python, Java, SQL, HTML, CSS<br>" +
+                "<b>ML/DL:</b> TensorFlow, PyTorch, Scikit-learn<br>" +
+                "<b>Data:</b> NumPy, Pandas, Matplotlib, Seaborn, EDA<br>" +
+                "<b>Vision &amp; audio:</b> OpenCV, Dlib (SFace), Librosa, Resemblyzer<br>" +
+                "<b>Tools:</b> Flask, Streamlit, Git, GitHub, Supabase (PostgreSQL), REST APIs"
         },
 
 
-        // Projects
+        // --------------------------------------------------------
+        // All Projects
+        // --------------------------------------------------------
+
         {
             id: "project",
 
-            k: [
-                "project",
-                "work",
-                "portfolio",
-                "experience"
-            ],
+            k: ["project", "work", "portfolio", "experience"],
 
             ex: [
                 "what have you built",
@@ -362,11 +377,22 @@
                 "any ml projects"
             ],
 
-            a: "Sanket has 3 end-to-end projects:<br>• AI Face Attendance System (face + voice recognition)<br>• CreditWise: Loan Approval Prediction<br>• NovaGen Research Lab (93.7% accuracy)<br>See the <a href='#projects'>Projects section</a>, or ask me about one."
+            a:
+                "Sanket has 6 end-to-end projects:<br>" +
+                "• AI Face Attendance System (face + voice recognition)<br>" +
+                "• CreditWise: Loan Approval Prediction<br>" +
+                "• NovaGen Research Lab (93.7% accuracy)<br>" +
+                "• Text Summarizer Web App (T5 Transformer + FastAPI)<br>" +
+                "• Sales and Revenue Prediction (Random Forest, MAE 558.11)<br>" +
+                "• PowerPlant Energy Output Prediction (PyTorch ANN)<br>" +
+                "See the <a href='#projects'>Projects section</a>, or ask me about one."
         },
 
 
-        // AI Face Attendance
+        // --------------------------------------------------------
+        // AI Face Attendance Project
+        // --------------------------------------------------------
+
         {
             id: "face",
 
@@ -387,41 +413,42 @@
                 "how does face recognition work here"
             ],
 
-            a: "The AI Face Attendance System automates attendance using real-time multi-student face recognition plus voice biometric verification (dual-factor). An SVC classifier verifies identity, and Supabase (PostgreSQL) gives cloud storage and role-based login. <a href='https://ai-face-attendance-main.streamlit.app/' target='_blank'>Live demo</a>",
+            a:
+                "The AI Face Attendance System automates attendance using real-time multi-student face recognition plus voice biometric verification (dual-factor). An SVC classifier verifies identity, and Supabase (PostgreSQL) gives cloud storage and role-based login. " +
+                "<a href='https://ai-face-attendance-main.streamlit.app/' target='_blank'>Live demo</a>",
 
             m: "Tech used: Python, OpenCV, Dlib (SFace), Resemblyzer, Librosa, Scikit-learn, Flask, Streamlit, Supabase."
-
         },
 
 
-        // CreditWise
+        // --------------------------------------------------------
+        // CreditWise Project
+        // --------------------------------------------------------
+
         {
             id: "credit",
 
             p: 1,
 
-            k: [
-                "credit",
-                "creditwise",
-                "loan",
-                "approval",
-                "bank",
-                "naive"
-            ],
+            k: ["credit", "creditwise", "loan", "approval", "bank", "naive"],
 
             ex: [
                 "tell me about the loan project",
                 "how do you predict loan approval"
             ],
 
-            a: "CreditWise predicts loan approval from applicant financial and demographic data. It compares Logistic Regression, KNN and Naive Bayes using Precision, Recall, F1-score and Confusion Matrix. <a href='https://github.com/Sanket73/CreditWise-Loan-Approval-System' target='_blank'>View on GitHub</a>",
+            a:
+                "CreditWise predicts loan approval from applicant financial and demographic data. It compares Logistic Regression, KNN and Naive Bayes using Precision, Recall, F1-score and Confusion Matrix. " +
+                "<a href='https://github.com/Sanket73/CreditWise-Loan-Approval-System' target='_blank'>View on GitHub</a>",
 
             m: "Tech used: Python, Pandas, NumPy, Matplotlib, Seaborn, Scikit-learn."
-
         },
 
 
-        // NovaGen Research Lab
+        // --------------------------------------------------------
+        // NovaGen Research Lab Project
+        // --------------------------------------------------------
+
         {
             id: "nova",
 
@@ -443,14 +470,18 @@
                 "what accuracy did you get"
             ],
 
-            a: "NovaGen Research Lab is a full classification pipeline. Sanket benchmarked Logistic Regression, KNN, Random Forest, Gradient Boosting and a Voting Classifier, prioritizing Recall to reduce false negatives. Random Forest reached 93.7% accuracy. <a href='https://github.com/Sanket73/NovaGen-Research-Lab-Data' target='_blank'>View on GitHub</a>",
+            a:
+                "NovaGen Research Lab is a full classification pipeline. Sanket benchmarked Logistic Regression, KNN, Random Forest, Gradient Boosting and a Voting Classifier, prioritizing Recall to reduce false negatives. Random Forest reached 93.7% accuracy. " +
+                "<a href='https://github.com/Sanket73/NovaGen-Research-Lab-Data' target='_blank'>View on GitHub</a>",
 
             m: "Tech used: Python, Pandas, NumPy, Seaborn, Scikit-learn."
-
         },
 
 
+        // --------------------------------------------------------
         // Certificates
+        // --------------------------------------------------------
+
         {
             id: "cert",
 
@@ -468,11 +499,19 @@
                 "what courses have you completed"
             ],
 
-            a: "Certificates:<br>• Prime (AI/ML), Apna College (2025)<br>• Data Science &amp; Analytics, HP LIFE (2026)<br>• Building Agent using AutoGen, Analytics Vidhya (2026)<br>View them in the <a href='#certificates'>Certificates section</a>."
+            a:
+                "Certificates:<br>" +
+                "• Prime (AI/ML), Apna College (2025)<br>" +
+                "• Data Science &amp; Analytics, HP LIFE (2026)<br>" +
+                "• Building Agent using AutoGen, Analytics Vidhya (2026)<br>" +
+                "View them in the <a href='#certificates'>Certificates section</a>."
         },
 
 
-        // Experience and Hiring
+        // --------------------------------------------------------
+        // Job Opportunities
+        // --------------------------------------------------------
+
         {
             id: "hire",
 
@@ -495,19 +534,20 @@
                 "why should we hire you"
             ],
 
-            a: "Sanket is a fresher with no professional work experience yet. His experience comes from 3 end-to-end ML/AI projects, and he is open to AI/ML and data science internships and entry-level roles. <a href='#contact'>Contact him here</a>."
+            a:
+                "Sanket is a fresher with no professional work experience yet. His experience comes from 6 end-to-end ML/AI projects, and he is open to AI/ML and data science internships and entry-level roles. " +
+                "<a href='#contact'>Contact him here</a>."
         },
 
 
-        // Contact
+        // --------------------------------------------------------
+        // Contact Information
+        // --------------------------------------------------------
+
         {
             id: "contact",
 
-            k: [
-                "contact",
-                "connect",
-                "touch"
-            ],
+            k: ["contact", "connect", "touch"],
 
             ex: [
                 "how can i reach you",
@@ -515,70 +555,78 @@
                 "what is your email"
             ],
 
-            a: "Email <a href='mailto:" + MAIL + "'>" + MAIL + "</a>, connect on <a href='" + LI + "' target='_blank'>LinkedIn</a>, or use the <a href='#contact'>contact form</a>."
+            a:
+                "Email <a href='mailto:" + MAIL + "'>" + MAIL + "</a>, " +
+                "connect on <a href='" + LI + "' target='_blank'>LinkedIn</a>, " +
+                "or use the <a href='#contact'>contact form</a>."
         },
 
 
+        // --------------------------------------------------------
         // Resume
+        // --------------------------------------------------------
+
         {
             id: "resume",
 
-            k: [
-                "resume",
-                "pdf"
-            ],
+            k: ["resume", "pdf"],
 
             ex: [
                 "can i see your cv",
                 "send me your resume"
             ],
 
-            a: "Download Sanket’s CV here: <a href='static/Sanket_Resume.pdf' download>⬇ Download CV</a>"
+            a:
+                "Download Sanket’s CV here: " +
+                "<a href='static/Sanket_Resume.pdf' download>⬇ Download CV</a>"
         },
 
 
+        // --------------------------------------------------------
         // GitHub
+        // --------------------------------------------------------
+
         {
             id: "github",
 
-            k: [
-                "github",
-                "code",
-                "repository",
-                "repo"
-            ],
+            k: ["github", "code", "repository", "repo"],
 
             ex: [
                 "where is your code"
             ],
 
-            a: "Sanket’s code is on GitHub: <a href='https://github.com/Sanket73' target='_blank'>github.com/Sanket73</a>"
+            a:
+                "Sanket’s code is on GitHub: " +
+                "<a href='https://github.com/Sanket73' target='_blank'>github.com/Sanket73</a>"
         },
 
 
+        // --------------------------------------------------------
         // LinkedIn
+        // --------------------------------------------------------
+
         {
             id: "linkedin",
 
-            k: [
-                "linkedin"
-            ],
+            k: ["linkedin"],
 
             ex: [
                 "linkedin profile"
             ],
 
-            a: "Connect on <a href='" + LI + "' target='_blank'>LinkedIn</a>."
+            a:
+                "Connect on <a href='" + LI + "' target='_blank'>LinkedIn</a>."
         },
 
 
+        // --------------------------------------------------------
         // Location
+        // --------------------------------------------------------
+
         {
             id: "loc",
 
-            k: [
-                "location"
-            ],
+            k: ["location"],
 
             ex: [
                 "where are you from",
@@ -588,7 +636,11 @@
             a: "Sanket is based in Pune, Maharashtra, India."
         },
 
-                // Coursework
+
+        // --------------------------------------------------------
+        // Coursework
+        // --------------------------------------------------------
+
         {
             id: "course",
 
@@ -608,60 +660,161 @@
                 "tell me your coursework"
             ],
 
-            a: "Coursework: Data Structures &amp; Algorithms, OOP, DBMS, Operating Systems, Computer Networks, Machine Learning, Deep Learning, AI, NLP, Computer Vision and Statistics."
+            a:
+                "Coursework: Data Structures &amp; Algorithms, OOP, DBMS, Operating Systems, Computer Networks, Machine Learning, Deep Learning, AI, NLP, Computer Vision and Statistics."
         },
 
 
-        // Deployment
+        // --------------------------------------------------------
+        // Model Deployment
+        // --------------------------------------------------------
+
         {
             id: "deploy",
 
-            k: [
-                "deploy",
-                "deployment",
-                "flask",
-                "streamlit",
-                "rest"
-            ],
+            k: ["deploy", "deployment", "flask", "streamlit", "rest"],
 
             ex: [
                 "how do you deploy your models",
                 "do you build web apps"
             ],
 
-            a: "Sanket deploys his ML projects as web apps with Flask and Streamlit, using REST APIs and Supabase (PostgreSQL) for data. The face attendance system has a <a href='https://ai-face-attendance-main.streamlit.app/' target='_blank'>live demo</a>."
+            a:
+                "Sanket deploys his ML projects as web apps with Flask and Streamlit, using REST APIs and Supabase (PostgreSQL) for data. The face attendance system has a " +
+                "<a href='https://ai-face-attendance-main.streamlit.app/' target='_blank'>live demo</a>."
         },
 
 
+        // --------------------------------------------------------
         // Career Goals
+        // --------------------------------------------------------
+
         {
             id: "goal",
 
-            k: [
-                "goal",
-                "future",
-                "plan",
-                "aim",
-                "dream",
-                "career"
-            ],
+            k: ["goal", "future", "plan", "aim", "dream", "career"],
 
             ex: [
                 "what are your career goals",
                 "what do you want to do next"
             ],
 
-            a: "Sanket is looking for an entry-level AI/ML or data science opportunity (internship or full-time) where he can contribute and keep growing, building real-world solutions with data."
+            a:
+                "Sanket is looking for an entry-level AI/ML or data science opportunity (internship or full-time) where he can contribute and keep growing, building real-world solutions with data."
         },
 
 
+        // --------------------------------------------------------
+        // Text Summarizer Project
+        // --------------------------------------------------------
+
+        {
+            id: "summ",
+
+            p: 1,
+
+            k: [
+                "summarizer",
+                "summary",
+                "summarize",
+                "summarization",
+                "t5",
+                "transformer",
+                "fastapi",
+                "hugging",
+                "abstractive"
+            ],
+
+            ex: [
+                "tell me about the text summarizer project",
+                "how does the summarizer work",
+                "do you have an nlp project"
+            ],
+
+            a:
+                "Text Summarizer Web App fine-tunes a T5 Transformer on a dialogue dataset for abstractive summarization (PyTorch + Hugging Face, beam search with 4 beams). It has an end-to-end NLP pipeline and a FastAPI REST API (POST /summarize/) behind an HTML/CSS/JavaScript web app, with CUDA, Apple MPS and CPU fallback. " +
+                "<a href='https://github.com/Sanket73/TextSummarizerApp' target='_blank'>View on GitHub</a>",
+
+            m: "Tech used: Python, PyTorch, Hugging Face Transformers, FastAPI, JavaScript."
+        },
+
+
+        // --------------------------------------------------------
+        // Sales and Revenue Prediction
+        // --------------------------------------------------------
+
+        {
+            id: "sales",
+
+            p: 1,
+
+            k: [
+                "sales",
+                "revenue",
+                "forecast",
+                "forecasting",
+                "mae",
+                "regression",
+                "inventory"
+            ],
+
+            ex: [
+                "tell me about the sales project",
+                "how do you predict revenue",
+                "which model had the lowest error"
+            ],
+
+            a:
+                "Sales and Revenue Prediction cleans sales data, runs EDA, and compares Linear Regression, KNN, Random Forest, Gradient Boosting and a Voting Regressor. Random Forest was chosen with the lowest MAE of 558.11, a 16% error reduction over the Linear Regression baseline (662.00). " +
+                "<a href='https://github.com/Sanket73/Sales-and-Revenue' target='_blank'>View on GitHub</a>",
+
+            m: "Tech used: Python, Pandas, NumPy, Scikit-learn, Matplotlib, Seaborn."
+        },
+
+
+        // --------------------------------------------------------
+        // PowerPlant Energy Prediction
+        // --------------------------------------------------------
+
+        {
+            id: "power",
+
+            p: 1,
+
+            k: [
+                "power",
+                "plant",
+                "powerplant",
+                "energy",
+                "electrical",
+                "ann",
+                "neural",
+                "checkpointing",
+                "dataloader"
+            ],
+
+            ex: [
+                "tell me about the power plant project",
+                "how do you predict energy output",
+                "do you have a deep learning project"
+            ],
+
+            a:
+                "PowerPlant Energy Output Prediction is a deep learning project: an Artificial Neural Network built with PyTorch to predict electrical energy output from environmental variables. Sanket processed 9,568 observations (train-test split, feature scaling, DataLoaders), trained with the Adam optimizer and MSE loss with validation monitoring and model checkpointing, and evaluated it with MSE and R². " +
+                "<a href='https://github.com/Sanket73' target='_blank'>View on GitHub</a>",
+
+            m: "Tech used: Python, PyTorch, Pandas, NumPy, Scikit-learn, Matplotlib."
+        },
+
+
+        // --------------------------------------------------------
         // Thank You
+        // --------------------------------------------------------
+
         {
             id: "thank",
 
-            k: [
-                "thank"
-            ],
+            k: ["thank"],
 
             ex: [
                 "thank you so much"
@@ -673,40 +826,46 @@
     ];
 
 
-    // ==========================================
-    // 6. PREPARE KNOWLEDGE BASE
-    // ==========================================
+    // ============================================================
+    // 8. PREPARE KNOWLEDGE BASE
+    // Normalize keywords and example questions
+    // ============================================================
 
-    I.forEach(function (entry) {
+    I.forEach(function (item) {
 
-        entry.kt = entry.k
+        item.kt = item.k
             .map(norm)
             .filter(function (word, index, array) {
+
                 return array.indexOf(word) === index;
+
             });
 
-        entry.xt = entry.ex.map(toks);
+        item.xt = item.ex.map(toks);
 
     });
 
 
-    // ==========================================
-    // 7. QUESTION MATCHING SCORE
-    // ==========================================
+    // ============================================================
+    // 9. QUESTION MATCHING SCORE
+    // Calculates how closely a question matches an answer
+    // ============================================================
 
-    function score(entry, questionTokens) {
+    function score(item, qt) {
 
-        var s = 0;
+        var totalScore = 0;
+        var bestScore = 0;
+
         var i, j, b, v;
 
-        // Match keywords
-        entry.kt.forEach(function (keyword) {
+        // Compare question words with stored keywords
+        item.kt.forEach(function (keyword) {
 
             b = 0;
 
-            questionTokens.forEach(function (token) {
+            qt.forEach(function (word) {
 
-                v = eq(token, keyword);
+                v = eq(word, keyword);
 
                 if (v > b) {
                     b = v;
@@ -714,63 +873,59 @@
 
             });
 
-            s += b;
+            totalScore += b;
 
         });
 
 
-        // Match example questions
-        var best = 0;
+        // Compare question with example questions
+        item.xt.forEach(function (example) {
 
-        entry.xt.forEach(function (example) {
-
-            if (!example.length || !questionTokens.length) {
+            if (!example.length || !qt.length) {
                 return;
             }
 
-            var h = 0;
+            var matchScore = 0;
 
-            questionTokens.forEach(function (token) {
+            qt.forEach(function (word) {
 
-                var m = 0;
+                var bestMatch = 0;
 
-                example.forEach(function (word) {
+                example.forEach(function (exampleWord) {
 
-                    var v = eq(token, word);
+                    var value = eq(word, exampleWord);
 
-                    if (v > m) {
-                        m = v;
+                    if (value > bestMatch) {
+                        bestMatch = value;
                     }
 
                 });
 
-                h += m > 0 ? Math.min(m, 1.5) / 1.5 : 0;
+                matchScore += bestMatch > 0
+                    ? Math.min(bestMatch, 1.5) / 1.5
+                    : 0;
 
             });
 
-            var d = 2 * h / (questionTokens.length + example.length);
+            var similarity =
+                (2 * matchScore) / (qt.length + example.length);
 
-            if (d > best) {
-                best = d;
+            if (similarity > bestScore) {
+                bestScore = similarity;
             }
 
         });
 
-        return s + best * 5;
-
+        return totalScore + bestScore * 5;
     }
 
 
-    // ==========================================
-    // 8. CONVERSATION MEMORY
-    // ==========================================
+    // ============================================================
+    // 10. GENERATE CHATBOT RESPONSE
+    // Finds the most relevant answer
+    // ============================================================
 
     var last = null;
-
-
-    // ==========================================
-    // 9. GENERATE CHATBOT RESPONSE
-    // ==========================================
 
     function reply(question) {
 
@@ -783,8 +938,10 @@
             last.p &&
             last.m &&
             /\b(it|that|this|more|details?|elaborate)\b/i.test(question) &&
-            qt.some(function (token) {
-                return /^(more|detail|elaborate|tech|tool|use|librar)/.test(token);
+            qt.some(function (word) {
+
+                return /^(more|detail|elaborate|tech|tool|use|librar)/.test(word);
+
             })
         ) {
 
@@ -795,12 +952,12 @@
         }
 
 
-        // Calculate matching scores
-        var results = I.map(function (entry) {
+        // Calculate scores for all knowledge-base entries
+        var results = I.map(function (item) {
 
             return {
-                e: entry,
-                s: score(entry, qt)
+                e: item,
+                s: score(item, qt)
             };
 
         }).sort(function (a, b) {
@@ -810,25 +967,31 @@
         });
 
 
-        // Handle unmatched questions
+        // Handle questions that cannot be understood
         if (!qt.length || results[0].s < 1.5) {
 
             var suggestions = results
                 .filter(function (item) {
+
                     return item.s > 0.4;
+
                 })
                 .slice(0, 2)
                 .map(function (item) {
+
                     return item.e;
+
                 });
 
 
+            // Default suggestions
             if (!suggestions.length) {
+
                 suggestions = [I[5], I[3]];
+
             }
 
 
-            // Suggestion labels
             var labels = {
 
                 project: "Your projects",
@@ -844,15 +1007,16 @@
 
             return {
 
-                h: "I’m not sure I got that 🤔. Did you mean:<br>" +
+                h:
+                    "I’m not sure I got that 🤔. Did you mean:<br>" +
 
-                    suggestions.map(function (entry) {
+                    suggestions.map(function (item) {
 
                         return (
                             "<button class='sg' data-q='" +
-                            entry.ex[0] +
+                            item.ex[0] +
                             "'>" +
-                            (labels[entry.id] || entry.id) +
+                            (labels[item.id] || item.id) +
                             "</button>"
                         );
 
@@ -869,9 +1033,11 @@
         }
 
 
-        // Select best matching answers
+        // Select the best matching answer
         var output = [results[0].e];
 
+
+        // Include a second answer if it is also relevant
         if (
             results[1].s >= 3 &&
             results[1].s >= results[0].s * 0.7 &&
@@ -883,14 +1049,15 @@
         }
 
 
-        // Save conversation context
         last = output[0];
 
 
         return {
 
-            h: output.map(function (entry) {
-                return entry.a;
+            h: output.map(function (item) {
+
+                return item.a;
+
             }).join("<br><br>")
 
         };
@@ -898,9 +1065,10 @@
     }
 
 
-    // ==========================================
-    // 10. NODE.JS SUPPORT
-    // ==========================================
+    // ============================================================
+    // 11. NODE.JS SUPPORT
+    // Allows testing chatbot logic outside the browser
+    // ============================================================
 
     if (typeof document === "undefined") {
 
@@ -913,14 +1081,17 @@
     }
 
 
-    // ==========================================
-    // 11. ADD SUGGESTION BUTTON STYLES
-    // ==========================================
+    // ============================================================
+    // 12. CHATBOT STYLES
+    // Styles the suggestion buttons
+    // ============================================================
 
-    var st = document.createElement("style");
+    var style = document.createElement("style");
 
-    st.textContent = `
+    style.textContent = `
+
         .bot-m .sg {
+
             border: 1px solid #C96B3B;
             background: #fff;
             color: #C96B3B;
@@ -929,20 +1100,25 @@
             margin: 4px 4px 0 0;
             font-size: .78rem;
             cursor: pointer;
+
         }
 
         .bot-m .sg:hover {
+
             background: #C96B3B;
             color: #fff;
+
         }
+
     `;
 
-    document.head.appendChild(st);
+    document.head.appendChild(style);
 
 
-    // ==========================================
-    // 12. DOM ELEMENTS
-    // ==========================================
+    // ============================================================
+    // 13. GET HTML ELEMENTS
+    // Connect JavaScript with chatbot HTML elements
+    // ============================================================
 
     var box = document.getElementById("botBox");
 
@@ -955,64 +1131,75 @@
     var started = false;
 
 
-    // ==========================================
-    // 13. ADD CHAT MESSAGE
-    // ==========================================
+    // ============================================================
+    // 14. DISPLAY CHAT MESSAGES
+    // Adds user and chatbot messages to the chat window
+    // ============================================================
 
     function add(text, className, isHTML) {
 
-        var div = document.createElement("div");
+        var message = document.createElement("div");
 
-        div.className = "bot-m " + className;
+        message.className = "bot-m " + className;
+
 
         if (isHTML) {
-            div.innerHTML = text;
+
+            message.innerHTML = text;
+
         } else {
-            div.textContent = text;
+
+            message.textContent = text;
+
         }
 
-        msgs.appendChild(div);
+
+        msgs.appendChild(message);
 
         msgs.scrollTop = msgs.scrollHeight;
 
     }
 
 
-    // ==========================================
-    // 14. HANDLE USER QUESTIONS
-    // ==========================================
+    // ============================================================
+    // 15. HANDLE USER QUESTIONS
+    // Receives a question and displays the chatbot response
+    // ============================================================
 
     function ask(question) {
 
         question = question.trim();
 
+
         if (!question) {
             return;
         }
+
 
         // Display user message
         add(question, "u");
 
 
-        // Generate response
-        var result = reply(question);
+        // Generate chatbot answer
+        var response = reply(question);
 
 
-        // Display chatbot response
+        // Display chatbot answer after a short delay
         setTimeout(function () {
 
-            add(result.h, "b", true);
+            add(response.h, "b", true);
 
         }, 350);
 
     }
 
 
-    // ==========================================
-    // 15. QUICK QUESTION BUTTONS
-    // ==========================================
+    // ============================================================
+    // 16. QUICK QUESTION BUTTONS
+    // Displays predefined questions in the chatbot
+    // ============================================================
 
-        [
+    [
         "What projects have you built?",
         "What are your skills?",
         "Where did you study?",
@@ -1020,57 +1207,61 @@
         "Are you open to jobs?",
         "How can I contact you?"
 
-    ].forEach(function (name) {
+    ].forEach(function (question) {
 
         var button = document.createElement("button");
 
         button.type = "button";
 
-        button.textContent = name;
+        button.textContent = question;
+
 
         button.onclick = function () {
 
-            ask(name);
+            ask(question);
 
         };
+
 
         chips.appendChild(button);
 
     });
 
 
-    // ==========================================
-    // 16. SUGGESTION BUTTON EVENTS
-    // ==========================================
+    // ============================================================
+    // 17. SUGGESTION BUTTON CLICK EVENT
+    // Handles suggested questions from the chatbot
+    // ============================================================
 
     msgs.addEventListener("click", function (event) {
 
         if (event.target.classList.contains("sg")) {
 
-            ask(
-                event.target.getAttribute("data-q")
-            );
+            ask(event.target.getAttribute("data-q"));
 
         }
 
     });
 
 
-    // ==========================================
-    // 17. OPEN AND CLOSE CHATBOT
-    // ==========================================
+    // ============================================================
+    // 18. OPEN AND CLOSE CHATBOT
+    // Controls chatbot visibility
+    // ============================================================
 
-    function toggle(open) {
+    function toggle(openState) {
 
-        var isOpen = open === undefined
+        var open = openState === undefined
             ? !box.classList.contains("open")
-            : open;
-
-        box.classList.toggle("open", isOpen);
+            : openState;
 
 
-        if (isOpen) {
+        box.classList.toggle("open", open);
 
+
+        if (open) {
+
+            // Display welcome message only once
             if (!started) {
 
                 started = true;
@@ -1082,6 +1273,8 @@
 
             }
 
+
+            // Focus on the input field
             inp.focus();
 
         }
@@ -1089,9 +1282,10 @@
     }
 
 
-    // ==========================================
-    // 18. CHATBOT BUTTON EVENTS
-    // ==========================================
+    // ============================================================
+    // 19. CHATBOT BUTTON EVENTS
+    // Connects HTML buttons with JavaScript functions
+    // ============================================================
 
     // Open chatbot
     document.getElementById("botBtn").onclick = function () {
@@ -1109,12 +1303,12 @@
     };
 
 
-    // Optional Ask button
-    var ab = document.getElementById("askBtn");
+    // Open chatbot using Ask button
+    var askButton = document.getElementById("askBtn");
 
-    if (ab) {
+    if (askButton) {
 
-        ab.onclick = function (event) {
+        askButton.onclick = function (event) {
 
             event.preventDefault();
 
@@ -1125,16 +1319,21 @@
     }
 
 
-    // ==========================================
-    // 19. MESSAGE SUBMISSION
-    // ==========================================
+    // ============================================================
+    // 20. CHAT FORM SUBMISSION
+    // Handles messages submitted by the user
+    // ============================================================
 
     document.getElementById("botForm").onsubmit = function (event) {
 
         event.preventDefault();
 
+
+        // Send user question
         ask(inp.value);
 
+
+        // Clear input field
         inp.value = "";
 
     };
