@@ -1288,3 +1288,42 @@ html {
         max-width: 100%;
         overflow-x: hidden;
     }
+
+    /* CAPTIONS */
+#capText {
+    display: none;
+    position: absolute;
+    top: 72px;
+    left: 6vw;
+    z-index: 5;
+    max-width: 460px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, .65);
+    color: #fff;
+    font: 500 1rem/1.4 Arial, sans-serif;
+}
+
+#ccBtn {
+    position: absolute;
+    right: 282px;
+    bottom: 28px;
+    z-index: 5;
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 99px;
+    background: rgba(32, 32, 32, .6);
+    color: #fff;
+    font: 600 .85rem Arial, sans-serif;
+    cursor: pointer;
+}
+
+#ccBtn.on {
+    background: #F5F0E8;
+    color: #202020;
+}
+
+@media (max-width: 700px) {
+    #capText { top: 64px; max-width: 78vw; font-size: .85rem; }
+    #ccBtn { right: 226px; bottom: 22px; padding: 9px 12px; font-size: .75rem; }
+}

@@ -83,6 +83,7 @@
             <video id="heroVideo" autoplay muted loop playsinline>
                 <source src="static/hero.mp4" type="video/mp4">
             </video>
+            <track kind="captions" src="static/captions.vtt" srclang="en" label="English" default>
         </div>
 
         <div class="in">
@@ -157,6 +158,15 @@
 
             </div>
         </div>
+        <button id="soundHint" type="button">
+            🔇 Tap for sound
+        </button>
+
+        <button id="ccBtn" type="button" class="on">
+            CC on
+        </button>
+        
+        <div id="capText"></div>
     </header>
 
 
@@ -898,141 +908,243 @@
     <!-- JavaScript -->
     <script>
 
-        // Hero Video Sound and Visibility Control
+        // ==========================================
+        // HERO VIDEO: SOUND + CAPTIONS
+        // ==========================================
+
         (function () {
+            var video = document.getElementById("heroVideo");
+            var hero = video.closest(".hero");
 
-            var v = document.getElementById("heroVideo");
-            var h = v.closest(".hero");
+            var soundBtn = document.getElementById("soundHint");
+            var ccBtn = document.getElementById("ccBtn");
+            var captionBox = document.getElementById("capText");
 
-            var u = false;
-            var i = true;
+            var wantSound = false;
+            var inHero = true;
+            var manualMute = false;
+            var captionsOn = true;
 
-            function a() {
 
-                if (u && i) {
+            // ------------------------------------------
+            // SOUND CONTROL
+            // ------------------------------------------
 
-                    v.muted = false;
-                    v.volume = 1;
-
-                    v.play().catch(function () { });
-
+            function updateSoundLabel() {
+                if (!video.muted && !video.paused) {
+                    soundBtn.textContent = "🔊 Sound on";
+                    soundBtn.classList.add("on");
                 } else {
-
-                    v.muted = true;
-
+                    soundBtn.textContent = "🔇 Tap for sound";
+                    soundBtn.classList.remove("on");
                 }
             }
 
-            v.muted = false;
 
-            v.play()
-                .then(function () {
-                    u = true;
-                })
-                .catch(function () {
+            function applySound() {
+                if (wantSound && inHero) {
+                    video.muted = false;
+                    video.volume = 1;
 
-                    v.muted = true;
+                    var playPromise = video.play();
 
-                    v.play().catch(function () { });
+                    if (playPromise && playPromise.catch) {
+                        playPromise.catch(function () {
+                            video.muted = true;
+                            video.play().catch(function () {});
+                            updateSoundLabel();
+                        });
+                    }
+                } else {
+                    video.muted = true;
+                }
 
-                });
+                updateSoundLabel();
+            }
 
 
-            // User Interaction Events
-            var ev = [
+            // Start video with muted audio
+            video.muted = true;
+            video.play().catch(function () {});
+
+
+            // ------------------------------------------
+            // AUDIO AUTOPLAY UNLOCK
+            // ------------------------------------------
+
+            var events = [
+                "pointerdown",
                 "pointerup",
                 "click",
                 "touchend",
                 "keydown"
             ];
 
-            function k() {
 
-                u = true;
-                a();
-
-                ev.forEach(function (e) {
-                    window.removeEventListener(e, k);
+            function stopListening() {
+                events.forEach(function (event) {
+                    document.removeEventListener(event, unlockSound, true);
                 });
-
             }
 
-            ev.forEach(function (e) {
 
-                window.addEventListener(e, k, {
-                    passive: true
-                });
+            function unlockSound(event) {
+                if (
+                    manualMute ||
+                    soundBtn.contains(event.target) ||
+                    (ccBtn && ccBtn.contains(event.target))
+                ) {
+                    return;
+                }
 
+                wantSound = true;
+                applySound();
+
+                if (!video.muted && !video.paused) {
+                    stopListening();
+                }
+            }
+
+
+            events.forEach(function (event) {
+                document.addEventListener(event, unlockSound, true);
             });
 
 
-            // Detect Hero Section Visibility
-            new IntersectionObserver(
+            // ------------------------------------------
+            // MANUAL SOUND BUTTON
+            // ------------------------------------------
 
-                function (x) {
+            soundBtn.addEventListener("click", function () {
+                if (!video.muted && !video.paused) {
+                    manualMute = true;
+                    wantSound = false;
+                    video.muted = true;
+                } else {
+                    manualMute = false;
+                    wantSound = true;
+                    applySound();
+                }
 
-                    i = x[0].isIntersecting;
+                updateSoundLabel();
+            });
 
-                    a();
 
+            // ------------------------------------------
+            // HERO SECTION VISIBILITY
+            // ------------------------------------------
+
+            var observer = new IntersectionObserver(
+                function (entries) {
+                    inHero = entries[0].isIntersecting;
+                    applySound();
                 },
-
                 {
                     threshold: 0.35
                 }
+            );
 
-            ).observe(h);
+            observer.observe(hero);
+
+
+            // Update sound status when video state changes
+            video.addEventListener("playing", updateSoundLabel);
+            video.addEventListener("volumechange", updateSoundLabel);
+
+            updateSoundLabel();
+
+
+            // ==========================================
+            // VIDEO CAPTIONS
+            // ==========================================
+
+            var textTrack = video.textTracks && video.textTracks[0];
+
+            if (textTrack && ccBtn && captionBox) {
+
+                // Hide browser captions (we display custom captions)
+                textTrack.mode = "hidden";
+
+
+                // Display active captions
+                function updateCaptions() {
+                    if (!captionsOn) {
+                        captionBox.style.display = "none";
+                        return;
+                    }
+
+                    var activeCues = textTrack.activeCues;
+                    var captionText = "";
+
+                    for (var i = 0; i < activeCues.length; i++) {
+                        captionText +=
+                            (captionText ? " " : "") + activeCues[i].text;
+                    }
+
+                    captionBox.textContent = captionText;
+                    captionBox.style.display = captionText ? "block" : "none";
+                }
+
+
+                textTrack.addEventListener("cuechange", updateCaptions);
+
+
+                // Captions toggle button
+                ccBtn.addEventListener("click", function () {
+                    captionsOn = !captionsOn;
+
+                    ccBtn.textContent = captionsOn ? "CC on" : "CC off";
+                    ccBtn.classList.toggle("on", captionsOn);
+
+                    updateCaptions();
+                });
+            }
 
         })();
 
 
-        // Contact Form Submission
-        var f = document.getElementById("cf");
+        // ==========================================
+        // CONTACT FORM
+        // ==========================================
 
-        f.addEventListener("submit", async function (e) {
+        var contactForm = document.getElementById("cf");
 
-            e.preventDefault();
+        contactForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
 
-            var m = document.getElementById("fmsg");
+            var message = document.getElementById("fmsg");
 
-            m.textContent = "Sending...";
+            // Show sending status
+            message.textContent = "Sending...";
+
 
             try {
-
-                var r = await fetch(f.action, {
-
+                var response = await fetch(contactForm.action, {
                     method: "POST",
-
-                    body: new FormData(f),
-
+                    body: new FormData(contactForm),
                     headers: {
                         Accept: "application/json"
                     }
-
                 });
 
 
-                if (r.ok) {
-
-                    m.textContent =
+                // Handle successful submission
+                if (response.ok) {
+                    message.textContent =
                         "Thank you! Your message has been sent.";
 
-                    f.reset();
+                    contactForm.reset();
 
                 } else {
-
-                    m.textContent =
+                    message.textContent =
                         "Sorry, it could not be sent. Please email me directly.";
-
                 }
 
-            } catch (_) {
-
-                m.textContent =
+            } catch (error) {
+                // Handle network or server errors
+                message.textContent =
                     "Sorry, it could not be sent. Please email me directly.";
-
             }
-
         });
 
     </script>
