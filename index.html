@@ -82,8 +82,8 @@
         <div class="hero-video-wrap">
             <video id="heroVideo" autoplay muted loop playsinline>
                 <source src="static/hero.mp4" type="video/mp4">
+                <track kind="captions" src="static/captions.vtt" srclang="en" label="English" default>
             </video>
-            <track kind="captions" src="static/captions.vtt" srclang="en" label="English" default>
         </div>
 
         <div class="in">
@@ -1073,7 +1073,7 @@
                         return;
                     }
 
-                    var activeCues = textTrack.activeCues;
+                    var activeCues = textTrack.activeCues || [];
                     var captionText = "";
 
                     for (var i = 0; i < activeCues.length; i++) {
